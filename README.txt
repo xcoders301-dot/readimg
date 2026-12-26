@@ -11,4 +11,3 @@ Usage:
   readimg /path/to/image.jpg "prompt"
 
 Overrides: -c/-e/-m/-k/-K or env VISION_CONFIG/VISION_ENDPOINT/VISION_MODEL/VISION_API_KEY/VISION_KEY_FILE.
-Compat symlink: /usr/local/bin/imgdesc -> readimg.
