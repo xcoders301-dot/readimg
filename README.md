@@ -11,7 +11,6 @@ gcc -O2 -Wall -Wextra -o readimg readimg.c -ldl
 ```sh
 readimg /path/to/image.jpg
 readimg /path/to/image.jpg "Describe this image briefly"
-readimg -c config.groq.example /path/to/image.jpg "prompt"
 ```
 
 Config is read from `-c` / `VISION_CONFIG` or `./config` / `/root/opencode/vision/config`. See `config.example` and `README.txt`. Keep API keys out of git (`*.key` ignored).

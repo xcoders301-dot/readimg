@@ -328,13 +328,13 @@ static void usage(void) {
         "Usage: readimg [options] <image> [prompt]\n"
         "Options:\n"
         "  -c, --config FILE     Config file (key=value: endpoint, api_key, key_file, model)\n"
-        "  -e, --endpoint URL    API endpoint (default: https://openrouter.ai/api/v1/chat/completions)\n"
-        "  -k, --key KEY         API key (or set VISION_API_KEY / OPENROUTER_API_KEY)\n"
+        "  -e, --endpoint URL    API endpoint (default: https://api.groq.com/openai/v1/chat/completions)\n"
+        "  -k, --key KEY         API key (or set VISION_API_KEY)\n"
         "  -K, --key-file FILE   File containing API key\n"
-        "  -m, --model MODEL     Model name (default: nvidia/nemotron-3.5-super-vl:free)\n"
+        "  -m, --model MODEL     Model name (default: qwen/qwen3.8-27b)\n"
         "  -p, --prompt TEXT     Prompt text\n"
         "  -h, --help            Show this help\n"
-        "Env: VISION_ENDPOINT, VISION_API_KEY, OPENROUTER_API_KEY, VISION_MODEL, VISION_KEY_FILE, VISION_CONFIG\n");
+        "Env: VISION_ENDPOINT, VISION_API_KEY, VISION_MODEL, VISION_KEY_FILE, VISION_CONFIG\n");
 }
 
 int main(int argc, char **argv) {
@@ -364,7 +364,6 @@ int main(int argc, char **argv) {
     /* env (overrides config, but not explicit CLI) */
     if (!o.endpoint) { env=getenv("VISION_ENDPOINT"); if(env&&*env) o.endpoint=xstrdup(env); }
     if (!o.api_key) { env=getenv("VISION_API_KEY"); if(env&&*env) o.api_key=xstrdup(env); }
-    if (!o.api_key) { env=getenv("OPENROUTER_API_KEY"); if(env&&*env) o.api_key=xstrdup(env); }
     if (!o.model) { env=getenv("VISION_MODEL"); if(env&&*env) o.model=xstrdup(env); }
     if (!o.key_file) { env=getenv("VISION_KEY_FILE"); if(env&&*env) o.key_file=xstrdup(env); }
 
@@ -383,12 +382,12 @@ int main(int argc, char **argv) {
     }
     if (cfg) load_config_file(cfg, &o);
 
-    if (!o.endpoint) o.endpoint = xstrdup("https://openrouter.ai/api/v1/chat/completions");
-    if (!o.model) o.model = xstrdup("nvidia/nemotron-3.5-super-vl:free");
+    if (!o.endpoint) o.endpoint = xstrdup("https://api.groq.com/openai/v1/chat/completions");
+    if (!o.model) o.model = xstrdup("qwen/qwen3.8-27b");
     if (!o.prompt) o.prompt = xstrdup("Describe this image in detail. If there is text, transcribe it.");
     if (!o.key_file) {
-        /* default key file locations */
-        if (access("/root/opencode/vision/openrouter.key", R_OK)==0) o.key_file=xstrdup("/root/opencode/vision/openrouter.key");
+        /* default key file location */
+        if (access("/root/opencode/vision/groq.key", R_OK)==0) o.key_file=xstrdup("/root/opencode/vision/groq.key");
     }
 
     if (!o.image) { usage(); return 2; }
@@ -398,7 +397,7 @@ int main(int argc, char **argv) {
         size_t kn=0; char *kd = read_file(o.key_file, &kn);
         if (kd) { char *t=trim(kd); o.api_key = xstrdup(t); free(kd); }
     }
-    if (!o.api_key || !*o.api_key) die("ERROR: missing API key. Use -k, VISION_API_KEY/OPENROUTER_API_KEY, key_file, or config api_key.");
+    if (!o.api_key || !*o.api_key) die("ERROR: missing API key. Use -k, VISION_API_KEY, key_file, or config api_key.");
 
     /* read image */
     size_t img_len=0;
